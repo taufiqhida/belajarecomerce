@@ -79,6 +79,7 @@ class StoreFrontController extends Controller
         // Ambil testimoni yang sudah di-approve untuk produk ini
         $testimonials = Testimonial::approved()
             ->where('product_name', $product->name)
+            ->with('media')
             ->latest()
             ->limit(20)
             ->get();
@@ -415,20 +416,23 @@ class StoreFrontController extends Controller
                         'weight_kg' => $weightKg,
                         'flash_sale_id' => $flashSaleId,
                         'flash_kg' => $flashKg,
+                        'is_preorder' => (bool) $product->is_preorder,
                         'subtotal' => $lineSubtotal,
                     ];
                 }
 
                 // Cek & kurangi stok (kg), dikunci agar aman saat pesanan bersamaan
+                $isPreorder = collect($orderItems)->contains('is_preorder', true);
                 foreach (collect($orderItems)->groupBy('product_id') as $productId => $lines) {
                     $need = (float) $lines->sum('weight_kg');
                     $locked = Product::whereKey($productId)->lockForUpdate()->first();
-                    if ((float) $locked->stock < $need) {
+                    $column = $locked->is_preorder ? 'preorder_stock' : 'stock';
+                    if ((float) $locked->{$column} < $need) {
                         throw new \DomainException(
-                            "Stok {$locked->name} tidak cukup. Sisa " . rtrim(rtrim(number_format((float) $locked->stock, 2, ',', '.'), '0'), ',') . " kg."
+                            "Stok {$locked->name} tidak cukup. Sisa " . rtrim(rtrim(number_format((float) $locked->{$column}, 2, ',', '.'), '0'), ',') . " kg."
                         );
                     }
-                    $locked->decrement('stock', $need);
+                    $locked->decrement($column, $need);
                 }
 
                 // Admin fee
@@ -470,7 +474,10 @@ class StoreFrontController extends Controller
                     'shipping_zone_name' => $zone?->name,
                     'shipping_fee' => $shippingFee,
                     'shipping_pending' => $shippingPending,
-                    'payment_due_at' => now()->addMinutes($shippingPending ? Order::SHIPPING_WAIT_HOURS * 60 : Order::PAYMENT_WINDOW_MINUTES),
+                    'payment_due_at' => $isPreorder
+                        ? now()->addDays(Order::PREORDER_WINDOW_DAYS)
+                        : now()->addMinutes($shippingPending ? Order::SHIPPING_WAIT_HOURS * 60 : Order::PAYMENT_WINDOW_MINUTES),
+                    'is_preorder' => $isPreorder,
                     'customer_note' => $request->customer_note,
                     'payment_method_id' => $paymentMethod->id,
                     'discount_code_id' => $discountCodeId,
@@ -598,6 +605,12 @@ class StoreFrontController extends Controller
             'order_code' => 'required|string',
             'rating' => 'required|integer|min:1|max:5',
             'content' => 'required|string|max:500',
+            'media' => 'nullable|array|max:3',
+            'media.*' => 'file|mimes:jpg,jpeg,png,webp,mp4,webm|max:10240',
+        ], [
+            'media.max' => 'Maksimal 3 foto atau video per ulasan.',
+            'media.*.mimes' => 'Media harus berupa foto (JPG, PNG, WEBP) atau video (MP4, WEBM).',
+            'media.*.max' => 'Ukuran setiap file maksimal 10 MB.',
         ]);
 
         $order = Order::where('order_code', strtoupper($request->order_code))
@@ -615,7 +628,7 @@ class StoreFrontController extends Controller
 
         $productNames = $order->items->pluck('product_name')->implode(', ');
 
-        Testimonial::create([
+        $testimonial = Testimonial::create([
             'order_code' => $order->order_code,
             'customer_name' => $order->customer_name,
             'rating' => $request->rating,
@@ -624,10 +637,23 @@ class StoreFrontController extends Controller
             'status' => 'pending',
         ]);
 
+        $this->storeTestimonialMedia($testimonial, $request->file('media', []));
+
         return response()->json([
             'success' => true,
             'message' => 'Terima kasih! Testimoni Anda akan ditampilkan setelah disetujui admin.',
         ]);
+    }
+
+    /** Foto/video ulasan disimpan di disk privat. Tampil publik hanya setelah ulasan disetujui. */
+    private function storeTestimonialMedia(Testimonial $testimonial, array $files): void
+    {
+        foreach ($files as $file) {
+            $testimonial->media()->create([
+                'path' => $file->store('ulasan-media', 'local'),
+                'type' => str_starts_with((string) $file->getMimeType(), 'video/') ? 'video' : 'image',
+            ]);
+        }
     }
 
     public function printNota(\App\Models\Order $order)

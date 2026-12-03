@@ -19,6 +19,11 @@ class Testimonial extends Model
         'rating' => 'integer',
     ];
 
+    public function media(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(TestimonialMedia::class)->orderBy('id');
+    }
+
     public function scopeApproved($query)
     {
         return $query->where('status', 'approved');

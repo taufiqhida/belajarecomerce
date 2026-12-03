@@ -1406,6 +1406,20 @@
             .nav-search { max-width: 150px; }
         }
 
+        /* Teks kecil (inline style) dinaikkan di layar HP agar mudah dibaca */
+        @media (max-width: 640px) {
+            [style*="font-size:.5rem"], [style*="font-size:.55rem"], [style*="font-size:.6rem"],
+            [style*="font-size:.65rem"], [style*="font-size:.7rem"], [style*="font-size:.72rem"],
+            [style*="font-size:.75rem"], [style*="font-size:9px"], [style*="font-size:10px"],
+            [style*="font-size:11px"], [style*="font-size: 10px"], [style*="font-size: 11px"] {
+                font-size: .8rem !important;
+            }
+            [style*="font-size:.8rem"] { font-size: .875rem !important; }
+            .text-xs { font-size: .8rem !important; }
+            .text-sm { font-size: .9rem !important; }
+            input, select, textarea { font-size: 16px !important; }
+        }
+
         /* Fix toast utk mobile */
         @media (max-width: 480px) {
             .toast {
@@ -1801,6 +1815,24 @@
         document.addEventListener('DOMContentLoaded', updateBadge);
     </script>
     @yield('scripts')
+    <script>
+        // Di layar HP, teks yang masih lebih kecil dari 12px (dari class CSS) dinaikkan ke 12px
+        (function () {
+            if (window.innerWidth > 640) return;
+            var fix = function () {
+                document.querySelectorAll('body *').forEach(function (el) {
+                    var hasText = Array.prototype.some.call(el.childNodes, function (n) {
+                        return n.nodeType === 3 && n.textContent.trim() !== '';
+                    });
+                    if (hasText && parseFloat(getComputedStyle(el).fontSize) < 12) {
+                        el.style.setProperty('font-size', '12px', 'important');
+                    }
+                });
+            };
+            if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fix);
+            else fix();
+        })();
+    </script>
 </body>
 
 </html>

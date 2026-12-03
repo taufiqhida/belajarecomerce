@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Diagram Bab 4 Toko Ikan</title>
+<style>
+:root { --bg: #ffffff; --text: #1f1f1e; --muted: #6b6a64; --border: #d9d7cf; --card: #fafaf7; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #1c1c1a; --text: #ecebe6; --muted: #a3a197; --border: #3a3a36; --card: #242422; } }
+:root[data-theme="dark"] { --bg: #1c1c1a; --text: #ecebe6; --muted: #a3a197; --border: #3a3a36; --card: #242422; }
+body { margin: 0; background: var(--bg); color: var(--text); font-family: system-ui, -apple-system, "Segoe UI", sans-serif; line-height: 1.6; }
+main { max-width: 900px; margin: 0 auto; padding: 24px 16px 64px; }
+h1 { font-size: 24px; margin: 0 0 4px; }
+h2 { font-size: 18px; margin: 40px 0 8px; border-bottom: 1px solid var(--border); padding-bottom: 6px; }
+p.note { color: var(--muted); font-size: 14px; margin: 4px 0 12px; }
+.card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; overflow-x: auto; }
+.card svg { max-width: 100%; height: auto; }
+.mermaid { text-align: center; }
+nav a { color: var(--text); font-size: 14px; margin-right: 12px; }
+</style>
+</head>
+<body>
+<main>
+<h1>Diagram Bab 4: Sistem Toko Ikan Cold Storage</h1>
+<p class="note">Kumpulan diagram untuk Bab 4 dan tahap perancangan. Semua diagram bisa diklik kanan lalu simpan sebagai gambar.</p>
+<nav>
+  <a href="#usecase">Use case</a>
+  <a href="#checkout">Alur checkout</a>
+  <a href="#sequence">Sequence checkout</a>
+  <a href="#state">State pesanan</a>
+  <a href="#erd">ERD</a>
+  <a href="#admin-katalog">Admin katalog</a>
+  <a href="#admin-pesanan">Admin pesanan</a>
+</nav>
+
+<h2 id="usecase">1. Diagram use case</h2>
+<p class="note">Aktor pembeli dan admin beserta fitur yang dipakai masing-masing.</p>
+<div class="card">
+<svg width="100%" viewBox="0 0 680 450" role="img">
+<title>Diagram use case sistem toko ikan</title>
+<desc>Pembeli memakai fitur katalog, keranjang, checkout, pilih alamat, dan riwayat pesanan. Admin mengelola produk, zona ongkir, pesanan, set ongkir, dan kirim invoice.</desc>
+<style>
+.uc-line { stroke: #6b6a64; stroke-width: 0.8; }
+.uc-box { fill: #E6F1FB; stroke: #185FA5; stroke-width: 0.8; }
+.uc-act { fill: #EEEDFE; stroke: #534AB7; stroke-width: 0.8; }
+.uc-txt { font: 500 14px system-ui, sans-serif; fill: #1f1f1e; }
+.uc-title { font: 500 14px system-ui, sans-serif; fill: #1f1f1e; }
+</style>
+<rect x="160" y="20" width="360" height="410" rx="12" fill="none" stroke="#9c9a92" stroke-width="0.6" stroke-dasharray="4 4"/>
+<text class="uc-title" x="340" y="44" text-anchor="middle" dominant-baseline="central">Sistem Toko Ikan</text>
+<line class="uc-line" x1="140" y1="218" x2="180" y2="92"/>
+<line class="uc-line" x1="140" y1="218" x2="180" y2="162"/>
+<line class="uc-line" x1="140" y1="218" x2="180" y2="232"/>
+<line class="uc-line" x1="140" y1="218" x2="180" y2="302"/>
+<line class="uc-line" x1="140" y1="218" x2="180" y2="372"/>
+<line class="uc-line" x1="540" y1="218" x2="500" y2="92"/>
+<line class="uc-line" x1="540" y1="218" x2="500" y2="162"/>
+<line class="uc-line" x1="540" y1="218" x2="500" y2="232"/>
+<line class="uc-line" x1="540" y1="218" x2="500" y2="302"/>
+<line class="uc-line" x1="540" y1="218" x2="500" y2="372"/>
+<rect class="uc-act" x="20" y="190" width="120" height="56" rx="8"/>
+<text class="uc-txt" x="80" y="218" text-anchor="middle" dominant-baseline="central">Pembeli</text>
+<rect class="uc-act" x="540" y="190" width="120" height="56" rx="8"/>
+<text class="uc-txt" x="600" y="218" text-anchor="middle" dominant-baseline="central">Admin toko</text>
+<rect class="uc-box" x="180" y="70" width="150" height="44" rx="22"/><text class="uc-txt" x="255" y="92" text-anchor="middle" dominant-baseline="central">Lihat katalog</text>
+<rect class="uc-box" x="180" y="140" width="150" height="44" rx="22"/><text class="uc-txt" x="255" y="162" text-anchor="middle" dominant-baseline="central">Keranjang</text>
+<rect class="uc-box" x="180" y="210" width="150" height="44" rx="22"/><text class="uc-txt" x="255" y="232" text-anchor="middle" dominant-baseline="central">Checkout</text>
+<rect class="uc-box" x="180" y="280" width="150" height="44" rx="22"/><text class="uc-txt" x="255" y="302" text-anchor="middle" dominant-baseline="central">Pilih alamat</text>
+<rect class="uc-box" x="180" y="350" width="150" height="44" rx="22"/><text class="uc-txt" x="255" y="372" text-anchor="middle" dominant-baseline="central">Riwayat pesanan</text>
+<rect class="uc-box" x="350" y="70" width="150" height="44" rx="22"/><text class="uc-txt" x="425" y="92" text-anchor="middle" dominant-baseline="central">Kelola produk</text>
+<rect class="uc-box" x="350" y="140" width="150" height="44" rx="22"/><text class="uc-txt" x="425" y="162" text-anchor="middle" dominant-baseline="central">Kelola zona ongkir</text>
+<rect class="uc-box" x="350" y="210" width="150" height="44" rx="22"/><text class="uc-txt" x="425" y="232" text-anchor="middle" dominant-baseline="central">Kelola pesanan</text>
+<rect class="uc-box" x="350" y="280" width="150" height="44" rx="22"/><text class="uc-txt" x="425" y="302" text-anchor="middle" dominant-baseline="central">Set ongkir</text>
+<rect class="uc-box" x="350" y="350" width="150" height="44" rx="22"/><text class="uc-txt" x="425" y="372" text-anchor="middle" dominant-baseline="central">Kirim invoice</text>
+</svg>
+</div>
+
+<h2 id="checkout">2. Alur checkout (aktivitas)</h2>
+<p class="note">Dari memilih barang sampai pesanan dibayar. Stok dikunci saat pesanan dibuat.</p>
+<div class="card">
+<pre class="mermaid">
+flowchart TD
+  A["Pembeli pilih ikan dan jumlah kg"] --> B{"Stok cukup?"}
+  B -- Tidak --> C["Kurangi jumlah"] --> A
+  B -- Ya --> D["Tambah ke keranjang"]
+  D --> E["Checkout: isi data diri dan alamat"]
+  E --> F{"Ambil di tempat?"}
+  F -- Ya --> H["Pesanan dibuat tanpa ongkir"]
+  F -- Tidak --> G{"Zona ongkir cocok?"}
+  G -- Ya --> I["Ongkir otomatis, total final"]
+  G -- Tidak --> J["Menunggu ongkir dari admin"]
+  I --> K["Pesanan dibuat, stok dikunci"]
+  J --> K
+  H --> K
+  K --> L["Kirim pesan WA dengan kode pesanan"]
+  L --> M{"Dibayar sesuai batas waktu?"}
+  M -- Tidak --> N["Dibatalkan otomatis, stok kembali"]
+  M -- Ya --> O["Admin konfirmasi, pesanan diproses"]
+</pre>
+</div>
+
+<h2 id="sequence">3. Diagram urutan (sequence) checkout</h2>
+<p class="note">Kapan stok dikunci dan kapan pesan WA dibuat.</p>
+<div class="card">
+<pre class="mermaid">
+sequenceDiagram
+  autonumber
+  actor P as Pembeli
+  participant B as Browser
+  participant S as Server Laravel
+  participant D as Database MySQL
+  participant W as WhatsApp
+  P->>B: Pilih ikan, isi data diri dan alamat, klik Pesan
+  B->>S: Kirim pesanan (item, data diri, kode wilayah, metode bayar)
+  S->>S: Validasi input
+  Note over S,D: Transaksi database dimulai
+  S->>D: Kunci baris produk (lockForUpdate)
+  D-->>S: Data produk dan varian
+  alt Produk aktif dan stok cukup
+    S->>D: Cek dan kurangi kuota flash sale (jika ada)
+    S->>D: Kurangi stok (kg), stok terkunci sampai transaksi selesai
+    S->>S: Cari zona ongkir dari kode wilayah
+    S->>D: Simpan pesanan (status Menunggu, batas bayar)
+    S->>D: Simpan item pesanan dan tambah pemakaian kode diskon
+    S->>S: Susun pesan WA dengan kode pesanan dan rincian
+    Note over S,D: Transaksi selesai (commit), kunci stok dilepas
+    S-->>B: Kode pesanan dan link WhatsApp
+    B->>W: Buka link wa.me dengan pesan terisi
+    P->>W: Kirim pesan ke admin
+  else Stok kurang atau produk tidak aktif
+    S->>D: Batalkan transaksi (rollback), stok tidak berubah
+    S-->>B: Pesan error (stok tidak cukup)
+    B-->>P: Tampilkan pesan error
+  end
+</pre>
+</div>
+
+<h2 id="state">4. Diagram status pesanan (state)</h2>
+<p class="note">Perubahan status pesanan dari dibuat sampai selesai atau dibatalkan.</p>
+<div class="card">
+<pre class="mermaid">
+stateDiagram-v2
+  [*] --> Menunggu: pesanan dibuat
+  Menunggu --> Diproses: pembayaran dikonfirmasi admin
+  Menunggu --> Dibatalkan: lewat batas bayar
+  Menunggu --> Dibatalkan: dibatalkan admin
+  Diproses --> Dikirim: pesanan dikirim
+  Dikirim --> Selesai: pesanan sampai
+  Selesai --> [*]
+  Dibatalkan --> [*]
+</pre>
+</div>
+
+<h2 id="erd">5. ERD (diagram relasi tabel)</h2>
+<p class="note">Relasi antar tabel database. Relasi ke shipping_zones, flash_sales, dan testimonials bersifat logis (tanpa foreign key di database).</p>
+<div class="card">
+<pre class="mermaid">
+erDiagram
+  CATEGORIES ||--o{ PRODUCTS : memiliki
+  PRODUCTS ||--o{ PRODUCT_VARIANTS : punya
+  PRODUCTS ||--o{ FLASH_SALES : "flash sale"
+  ORDERS ||--|{ ORDER_ITEMS : berisi
+  PRODUCTS ||--o{ ORDER_ITEMS : dibeli
+  PRODUCT_VARIANTS ||--o{ ORDER_ITEMS : dipilih
+  PAYMENT_METHODS ||--o{ ORDERS : dibayar_dengan
+  DISCOUNT_CODES ||--o{ ORDERS : dipakai
+  SHIPPING_ZONES ||--o{ ORDERS : tarif_ongkir
+  ORDERS ||--o{ TESTIMONIALS : diulas
+  CATEGORIES {
+    bigint id PK
+    string name
+    string slug
+    boolean is_active
+  }
+  PRODUCTS {
+    bigint id PK
+    bigint category_id FK
+    string name
+    string slug
+    text description
+    decimal base_price
+    decimal modal_price
+    decimal stock
+    string badge
+    boolean is_active
+    timestamp deleted_at
+  }
+  PRODUCT_VARIANTS {
+    bigint id PK
+    bigint product_id FK
+    string name
+    string type
+    decimal weight_kg
+    decimal price
+    decimal modal_price
+    decimal stock
+    boolean is_active
+  }
+  FLASH_SALES {
+    bigint id PK
+    bigint product_id FK
+    bigint product_variant_id FK
+    decimal flash_price
+    decimal flash_stock
+    timestamp starts_at
+    timestamp ends_at
+    boolean is_active
+  }
+  ORDERS {
+    bigint id PK
+    string order_code
+    string customer_name
+    string customer_phone
+    text customer_address
+    bigint payment_method_id FK
+    bigint discount_code_id FK
+    bigint shipping_zone_id FK
+    string delivery_method
+    decimal subtotal
+    decimal admin_fee
+    decimal discount_amount
+    decimal shipping_fee
+    boolean shipping_pending
+    int unique_code
+    decimal total
+    string status
+    timestamp payment_due_at
+    timestamp ordered_at
+  }
+  ORDER_ITEMS {
+    bigint id PK
+    bigint order_id FK
+    bigint product_id FK
+    bigint product_variant_id FK
+    bigint flash_sale_id FK
+    string product_name
+    string variant_name
+    decimal price
+    int quantity
+    decimal weight_kg
+    decimal flash_kg
+    decimal subtotal
+  }
+  PAYMENT_METHODS {
+    bigint id PK
+    string name
+    string type
+    string account_number
+    decimal admin_fee
+    string fee_type
+    boolean is_active
+  }
+  DISCOUNT_CODES {
+    bigint id PK
+    string code
+    string type
+    decimal value
+    decimal min_purchase
+    int max_uses
+    int used_count
+    timestamp expired_at
+    boolean is_active
+  }
+  SHIPPING_ZONES {
+    bigint id PK
+    string name
+    string province_code
+    string regency_code
+    string district_code
+    decimal fee
+    boolean is_active
+  }
+  TESTIMONIALS {
+    bigint id PK
+    string order_code
+    string customer_name
+    int rating
+    text content
+    string status
+  }
+  ADMIN_USERS {
+    bigint id PK
+    string name
+    string email
+    string role
+    json permissions
+    boolean is_active
+  }
+  STORE_SETTINGS {
+    bigint id PK
+    string whatsapp_number
+    string store_name
+    string site_mode
+  }
+  ARTICLES {
+    bigint id PK
+    string title
+    string slug
+    text content
+    boolean is_published
+  }
+</pre>
+</div>
+
+<h2 id="admin-katalog">6. Alur admin menambah katalog sampai selesai</h2>
+<div class="card">
+<pre class="mermaid">
+flowchart TD
+  A["Login admin"] --> B["Menu produk, klik tambah"]
+  B --> C["Isi data produk: nama, slug, kategori, foto"]
+  C --> D["Atur harga dan stok (kg)"]
+  D --> E["Tambah varian (opsional)"]
+  E --> F{"Aktifkan produk?"}
+  F -- Ya --> G["Produk tampil di toko"]
+  F -- Tidak --> H["Simpan nonaktif, tidak tampil"]
+  G --> I["Kelola produk kapan saja"]
+  H --> I
+  I --> J["Ubah stok manual"]
+  I --> K["Aktif atau nonaktif"]
+  I --> L["Hapus produk, soft delete"]
+  J --> M["Selesai"]
+  K --> M
+  L --> M
+</pre>
+</div>
+
+<h2 id="admin-pesanan">7. Alur admin mengelola pesanan sampai selesai</h2>
+<div class="card">
+<pre class="mermaid">
+flowchart TD
+  A["Pesanan masuk, status Menunggu"] --> B{"Ongkir perlu ditentukan?"}
+  B -- Ya --> C["Set ongkir di menu pesanan"]
+  C --> D["Kirim invoice WA"]
+  B -- Tidak --> E["Lanjut ke pembayaran"]
+  D --> F["Cek pembayaran"]
+  E --> F
+  F --> G{"Sudah dibayar?"}
+  G -- Tidak --> H["Dibatalkan otomatis, stok kembali"]
+  G -- Ya --> I["Ubah ke Diproses"]
+  I --> J["Kirim pesanan, status Dikirim"]
+  J --> K["Pesanan selesai"]
+</pre>
+</div>
+</main>
+<script type="module">
+import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+mermaid.initialize({ startOnLoad: false, theme: 'neutral', securityLevel: 'loose' });
+await mermaid.run({ querySelector: '.mermaid' });
+</script>
+</body>
+</html>

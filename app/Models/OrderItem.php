@@ -18,6 +18,7 @@ class OrderItem extends Model
         'weight_kg',
         'flash_sale_id',
         'flash_kg',
+        'is_preorder',
         'subtotal',
     ];
 

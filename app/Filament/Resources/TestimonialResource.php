@@ -79,6 +79,16 @@ class TestimonialResource extends Resource
                         $record->update(['status' => 'rejected']);
                         Notification::make()->title('Testimoni ditolak')->warning()->send();
                     }),
+                Action::make('media')
+                    ->label('Media')
+                    ->icon('heroicon-o-photo')
+                    ->color('gray')
+                    ->visible(fn($record) => $record->media()->exists())
+                    ->modalHeading('Foto dan video ulasan')
+                    ->modalSubmitAction(false)
+                    ->modalCancelActionLabel('Tutup')
+                    ->modalContent(fn($record) => view('filament.testimonial-media', ['media' => $record->media]))
+                    ->action(fn() => null),
                 Tables\Actions\DeleteAction::make(),
             ])
             ->defaultSort('created_at', 'desc');

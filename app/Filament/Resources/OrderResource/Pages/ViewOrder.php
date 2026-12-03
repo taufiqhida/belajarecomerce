@@ -15,6 +15,19 @@ class ViewOrder extends ViewRecord
         return [
             OrderResource::setShippingAction(Actions\Action::class),
             OrderResource::sendInvoiceAction(Actions\Action::class),
+            Actions\Action::make('perpanjang_bayar')
+                ->label('Perpanjang Batas Bayar')
+                ->icon('heroicon-o-clock')
+                ->color('warning')
+                ->visible(fn () => $this->getRecord()->status === 'pending')
+                ->form([
+                    \Filament\Forms\Components\TextInput::make('days')
+                        ->label('Tambah berapa hari')
+                        ->numeric()->minValue(1)->maxValue(30)->default(7)->required(),
+                ])
+                ->action(function (array $data) {
+                    $this->getRecord()->update(['payment_due_at' => now()->addDays((int) $data['days'])]);
+                }),
             Actions\EditAction::make()->label('Update Status'),
             Actions\Action::make('cetak_nota')
                 ->label('🖨️ Cetak Nota')

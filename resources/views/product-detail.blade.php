@@ -659,6 +659,19 @@
                             @endfor
                         </div>
                         <div class="testi-content">{{ $testi->content }}</div>
+                        @if($testi->media->isNotEmpty())
+                            <div style="display:flex;gap:.4rem;flex-wrap:wrap;margin-top:.5rem;">
+                                @foreach($testi->media as $m)
+                                    @if($m->type === 'video')
+                                        <video src="{{ route('testimonial.media', $m) }}" controls preload="metadata" style="width:140px;height:100px;border-radius:8px;object-fit:cover;"></video>
+                                    @else
+                                        <a href="{{ route('testimonial.media', $m) }}" target="_blank" rel="noopener">
+                                            <img src="{{ route('testimonial.media', $m) }}" alt="Foto ulasan" loading="lazy" style="width:100px;height:100px;border-radius:8px;object-fit:cover;">
+                                        </a>
+                                    @endif
+                                @endforeach
+                            </div>
+                        @endif
                         <div class="testi-date">{{ $testi->created_at->diffForHumans() }}</div>
                     </div>
                 @endforeach
@@ -717,6 +730,11 @@
                     </div>
                 </div>
 
+                <div class="form-group">
+                    <label class="form-label">Foto atau video (opsional, maks 3 file, 10 MB per file)</label>
+                    <input type="file" class="form-control" id="testiMedia" multiple accept="image/jpeg,image/png,image/webp,video/mp4,video/webm">
+                    <div style="font-size:0.75rem;margin-top:0.25rem;opacity:.7;">Ulasan dengan foto atau video tampil setelah disetujui admin.</div>
+                </div>
                 <button class="btn btn-primary btn-block" onclick="submitTestimonial()" id="testiSubmitBtn">
                     <i class="fas fa-paper-plane"></i> Kirim Ulasan
                 </button>
@@ -1092,14 +1110,15 @@
             btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Mengirim...';
 
             try {
+                const fd = new FormData();
+                fd.append('order_code', testiOrderCode);
+                fd.append('rating', testiRating);
+                fd.append('content', content);
+                for (const f of document.getElementById('testiMedia').files) fd.append('media[]', f);
                 const res = await fetch('/api/testimonial/submit', {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': document.querySelector('meta[name=csrf-token]').content },
-                    body: JSON.stringify({
-                        order_code: testiOrderCode,
-                        rating: testiRating,
-                        content: content
-                    })
+                    headers: { 'Accept': 'application/json', 'X-CSRF-TOKEN': document.querySelector('meta[name=csrf-token]').content },
+                    body: fd
                 });
                 const data = await res.json();
 
@@ -1108,7 +1127,7 @@
                     document.getElementById('testiStep3').classList.add('active');
                     toast('Ulasan berhasil dikirim! 🎉');
                 } else {
-                    toast(data.message || 'Gagal mengirim ulasan', 'err');
+                    toast(data.errors ? Object.values(data.errors)[0][0] : (data.message || 'Gagal mengirim ulasan'), 'err');
                 }
             } catch (e) {
                 toast('Gagal mengirim ulasan', 'err');

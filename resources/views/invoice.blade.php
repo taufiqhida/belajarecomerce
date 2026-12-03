@@ -336,6 +336,24 @@
                                 </a>
                             </div>
                         </div>
+                        @if($order->status === 'pending')
+                            <div style="padding:.75rem 1.25rem;border-bottom:1px solid #eee;">
+                                <form id="proofForm" action="{{ route('riwayat-pesanan.bukti') }}" method="POST" enctype="multipart/form-data">
+                                    @csrf
+                                    <input type="hidden" name="order_code" value="{{ $order->order_code }}">
+                                    <input type="hidden" name="pin" value="{{ request('pin') }}">
+                                    <label style="font-size:.8rem;font-weight:600;display:block;margin-bottom:.35rem;">Sudah transfer? Unggah bukti transfer (JPG, PNG, WEBP, maks 2 MB)</label>
+                                    <div style="display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;">
+                                        <input type="file" name="proof" id="proofInput" accept="image/jpeg,image/png,image/webp" style="font-size:.8rem;">
+                                        <button type="button" id="proofBtn" class="btn btn-primary" style="font-size:.8rem;padding:.4rem .9rem;">Kirim Bukti</button>
+                                    </div>
+                                    <div id="proofMsg" style="font-size:.8rem;margin-top:.4rem;"></div>
+                                </form>
+                            </div>
+                        @endif
+                        @if($order->payment_proof_uploaded_at)
+                            <div style="padding:.5rem 1.25rem;font-size:.8rem;color:#15803d;">Bukti transfer sudah dikirim {{ $order->payment_proof_uploaded_at->format('d M Y H:i') }}</div>
+                        @endif
                         <div class="order-card-body">
                             <div class="order-items">
                                 @foreach($order->items as $item)
@@ -462,6 +480,35 @@
             input.addEventListener('input', () => { input.value = input.value.replace(/\D/g, ''); });
             input.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); confirmPin(); } });
             modal.addEventListener('click', e => { if (e.target === modal) close(); });
+
+            const proofForm = document.getElementById('proofForm');
+            if (proofForm) {
+                const proofMsg = document.getElementById('proofMsg');
+                const setMsg = (text, color) => { proofMsg.style.color = color; proofMsg.textContent = text; };
+                document.getElementById('proofBtn').addEventListener('click', async function () {
+                    const file = document.getElementById('proofInput');
+                    if (!file.files.length) { setMsg('Pilih file bukti transfer dulu.', '#b91c1c'); return; }
+                    this.disabled = true;
+                    setMsg('Mengunggah...', '#6b7280');
+                    try {
+                        const res = await fetch(proofForm.action, {
+                            method: 'POST',
+                            headers: { 'Accept': 'application/json' },
+                            body: new FormData(proofForm),
+                        });
+                        const json = await res.json().catch(() => ({}));
+                        if (res.ok) {
+                            setMsg(json.message, '#15803d');
+                        } else {
+                            const first = json.errors ? Object.values(json.errors)[0][0] : (json.message || 'Gagal mengunggah');
+                            setMsg(first, '#b91c1c');
+                        }
+                    } catch (e) {
+                        setMsg('Gagal terhubung, coba lagi', '#b91c1c');
+                    }
+                    this.disabled = false;
+                });
+            }
         })();
     </script>
 @endsection

@@ -23,6 +23,8 @@ class Product extends Model
         'stock',
         'badge',
         'is_active',
+        'is_preorder',
+        'preorder_stock',
         'sort_order',
     ];
 

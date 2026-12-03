@@ -10,6 +10,7 @@ class Order extends Model
 {
     /** Batas bayar sejak pesanan dibuat / sejak ongkir ditentukan admin */
     public const PAYMENT_WINDOW_MINUTES = 60;
+    public const PREORDER_WINDOW_DAYS = 7;
     /** Pesanan yang menunggu ongkir diberi waktu lebih panjang agar admin sempat menentukan */
     public const SHIPPING_WAIT_HOURS = 24;
 
@@ -23,6 +24,7 @@ class Order extends Model
         'shipping_zone_name',
         'shipping_fee',
         'shipping_pending',
+        'is_preorder',
         'payment_due_at',
         'customer_note',
         'payment_method_id',
@@ -45,10 +47,42 @@ class Order extends Model
         'discount_amount' => 'decimal:2',
         'total' => 'decimal:2',
         'ordered_at' => 'datetime',
+        'payment_proof_uploaded_at' => 'datetime',
     ];
 
     protected static function booted(): void
     {
+        // Aktifkan lagi pesanan yang dibatalkan: stok harus masih cukup, lalu diberi batas bayar baru.
+        // Dicek sebelum disimpan, jadi kalau stok kurang status tetap Dibatalkan.
+        static::updating(function (Order $order) {
+            if ($order->getOriginal('status') !== 'cancelled' || $order->status === 'cancelled') {
+                return;
+            }
+
+            $need = $order->items->whereNotNull('product_id')->groupBy('product_id')
+                ->map(fn ($lines) => (float) $lines->sum('weight_kg'));
+            foreach ($need as $productId => $kg) {
+                $product = Product::whereKey($productId)->first();
+                $column = $product?->is_preorder ? 'preorder_stock' : 'stock';
+                if ($product && (float) $product->{$column} < $kg) {
+                    throw new \DomainException("Stok {$product->name} tidak cukup untuk mengaktifkan pesanan ini.");
+                }
+            }
+
+            foreach ($order->items->whereNotNull('flash_sale_id') as $item) {
+                $flash = FlashSale::whereKey($item->flash_sale_id)->first();
+                if ($flash && (float) $flash->flash_stock < (float) $item->flash_kg) {
+                    throw new \DomainException("Kuota flash sale {$item->product_name} tidak cukup untuk mengaktifkan pesanan ini.");
+                }
+            }
+
+            $order->payment_due_at = $order->is_preorder
+                ? now()->addDays(self::PREORDER_WINDOW_DAYS)
+                : now()->addMinutes($order->shipping_pending
+                    ? self::SHIPPING_WAIT_HOURS * 60
+                    : self::PAYMENT_WINDOW_MINUTES);
+        });
+
         // Batalkan pesanan -> stok kembali; aktifkan lagi -> stok dikurangi
         static::updated(function (Order $order) {
             if (!$order->wasChanged('status')) {
@@ -74,7 +108,7 @@ class Order extends Model
             }
             foreach ($order->items as $item) {
                 if ($item->product_id && (float) $item->weight_kg > 0) {
-                    Product::whereKey($item->product_id)->increment('stock', $sign * (float) $item->weight_kg);
+                    Product::whereKey($item->product_id)->increment($item->is_preorder ? 'preorder_stock' : 'stock', $sign * (float) $item->weight_kg);
                 }
                 if ($item->flash_sale_id && (float) $item->flash_kg > 0) {
                     FlashSale::whereKey($item->flash_sale_id)->increment('flash_stock', $sign * (float) $item->flash_kg);

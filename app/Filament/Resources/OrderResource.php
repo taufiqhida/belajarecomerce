@@ -88,6 +88,15 @@ class OrderResource extends Resource
                     ->color(fn($record) => $record->shipping_pending ? 'warning' : 'gray'),
                 TextEntry::make('customer_address')->label('Alamat Pengiriman')->placeholder('-')->columnSpanFull(),
                 TextEntry::make('customer_note')->label('Catatan')->columnSpanFull(),
+                TextEntry::make('payment_proof_path')->label('Bukti Transfer')->columnSpanFull()
+                    ->formatStateUsing(fn($state, $record) => $state
+                        ? 'Lihat bukti (dikirim ' . $record->payment_proof_uploaded_at?->format('d M Y H:i') . ')'
+                        : 'Belum diunggah pembeli')
+                    ->badge()
+                    ->icon('heroicon-o-eye')
+                    ->color('primary')
+                    ->url(fn($record) => $record->payment_proof_path ? route('admin.bukti', $record) : null)
+                    ->openUrlInNewTab(),
             ])->columns(3),
             InfoSection::make('Rincian Harga')->schema([
                 TextEntry::make('subtotal')->label('Subtotal')->money('IDR'),

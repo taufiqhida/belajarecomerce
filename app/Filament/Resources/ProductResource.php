@@ -115,6 +115,17 @@ class ProductResource extends Resource
                     ->suffix('kg')
                     ->default(0),
 
+                Toggle::make('is_preorder')
+                    ->label('Produk PO (bayar belakangan)')
+                    ->helperText('Pesanan PO punya batas bayar 7 hari dan tidak dibatalkan otomatis.'),
+
+                TextInput::make('preorder_stock')
+                    ->label('Stok PO')
+                    ->numeric()
+                    ->suffix('kg')
+                    ->default(0)
+                    ->helperText('Kuota PO terpisah dari stok biasa.'),
+
                 TextInput::make('sort_order')
                     ->label('Urutan Tampil')
                     ->numeric()

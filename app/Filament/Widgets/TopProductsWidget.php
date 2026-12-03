@@ -24,7 +24,7 @@ class TopProductsWidget extends BaseWidget
                          FROM order_items 
                          JOIN orders ON orders.id = order_items.order_id 
                          WHERE order_items.product_id = products.id 
-                         AND orders.status IN ('completed', 'shipped', 'processing')) as total_sold
+                         AND orders.status IN ('confirmed', 'processing', 'shipped', 'completed')) as total_sold
                     "))
                     ->with('category')
                     ->having('total_sold', '>', 0)
