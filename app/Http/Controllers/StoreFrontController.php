@@ -514,7 +514,7 @@ class StoreFrontController extends Controller
                         'Rp ' . number_format($discountAmount, 0, ',', '.'),
                         $uniqueCode,
                         'Rp ' . number_format($total, 0, ',', '.'),
-                        $paymentMethod->name,
+                        $paymentMethod->name . ($paymentMethod->account_number ? ' (No. Rek ' . $paymentMethod->account_number . ($paymentMethod->account_name ? ' a.n. ' . $paymentMethod->account_name : '') . ')' : ''),
                         $request->customer_name,
                         $request->customer_phone,
                         $request->customer_note ?? '-',

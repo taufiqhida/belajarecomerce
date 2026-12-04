@@ -90,7 +90,7 @@
                     @foreach($paymentMethods as $pm)
                         <option value="{{ $pm->id }}" data-fee="{{ $pm->admin_fee }}" data-fee-type="{{ $pm->fee_type }}"
                             data-name="{{ $pm->name }} ({{ ucfirst($pm->type) }})">
-                            {{ $pm->name }} ({{ ucfirst($pm->type) }})
+                            {{ $pm->name }} ({{ ucfirst($pm->type) }}){{ $pm->account_number ? ' - ' . $pm->account_number : '' }}
                         </option>
                     @endforeach
                 </select>

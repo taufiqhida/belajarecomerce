@@ -414,7 +414,7 @@
 
                             @if($order->paymentMethod)
                                 <div class="order-payment">
-                                    💳 {{ $order->paymentMethod->name }} ({{ ucfirst($order->paymentMethod->type) }})
+                                    💳 {{ $order->paymentMethod->name }} ({{ ucfirst($order->paymentMethod->type) }})@if($order->paymentMethod->account_number)<br><strong>No. Rekening: {{ $order->paymentMethod->account_number }}</strong> <button type="button" data-rek="{{ $order->paymentMethod->account_number }}" onclick="rekCopy(this)" style="font-size:.75rem;padding:.15rem .5rem;border:1px solid #0f766e;border-radius:6px;background:#fff;color:#0f766e;cursor:pointer;">Salin</button><script>window.rekCopy = window.rekCopy || function (btn) { var t = btn.getAttribute('data-rek'); var done = function () { btn.textContent = 'Tersalin ✓'; setTimeout(function () { btn.textContent = 'Salin'; }, 2000); }; if (navigator.clipboard && window.isSecureContext) { navigator.clipboard.writeText(t).then(done); } else { var ta = document.createElement('textarea'); ta.value = t; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); done(); } catch (e) {} document.body.removeChild(ta); } };</script>@if($order->paymentMethod->account_name) a.n. {{ $order->paymentMethod->account_name }}@endif @endif
                                 </div>
                             @endif
                             <div class="order-payment">
