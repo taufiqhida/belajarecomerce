@@ -81,6 +81,8 @@ class ProductResource extends Resource
                     ->maxSize(2048)
                     ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
                     ->imageResizeMode('cover')
+                    ->imageResizeTargetWidth(1000)
+                    ->imageResizeTargetHeight(1000)
                     ->imageCropAspectRatio('1:1')
                     ->helperText('Maks. 2MB · JPG, PNG, WebP'),
 
