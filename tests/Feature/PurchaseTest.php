@@ -37,6 +37,38 @@ class PurchaseTest extends TestCase
         $this->assertStringStartsWith('PB-', $purchase->purchase_code);
     }
 
+    public function test_hapus_pembelian_mengembalikan_stok(): void
+    {
+        $product = $this->product(5);
+        $purchase = app(PurchaseService::class)->record([
+            'supplier_name' => 'Pak Ali', 'purchased_at' => now(),
+            'items' => [['product_id' => $product->id, 'weight_kg' => 10, 'unit_cost' => 1000]],
+        ]);
+
+        app(PurchaseService::class)->delete($purchase);
+
+        $this->assertEquals(5, (float) Product::find($product->id)->stock);
+        $this->assertEquals(0, Purchase::count());
+    }
+
+    public function test_hapus_pembelian_ditolak_kalau_stok_sudah_terjual(): void
+    {
+        $product = $this->product(0);
+        $purchase = app(PurchaseService::class)->record([
+            'supplier_name' => 'Pak Ali', 'purchased_at' => now(),
+            'items' => [['product_id' => $product->id, 'weight_kg' => 10, 'unit_cost' => 1000]],
+        ]);
+        Product::whereKey($product->id)->update(['stock' => 4]); // sebagian sudah terjual
+
+        try {
+            app(PurchaseService::class)->delete($purchase);
+            $this->fail('Seharusnya ditolak.');
+        } catch (\DomainException) {
+            $this->assertEquals(4, (float) Product::find($product->id)->stock);
+            $this->assertEquals(1, Purchase::count());
+        }
+    }
+
     public function test_pembelian_dengan_banyak_produk_menghitung_total_semua_baris(): void
     {
         $a = $this->product(0);

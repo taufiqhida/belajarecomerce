@@ -71,4 +71,20 @@ class ManualSaleService
             return $sale->load('items');
         });
     }
+
+    /** Menghapus penjualan manual dan mengembalikan stok yang dulu dikurangi. */
+    public function delete(ManualSale $sale): void
+    {
+        DB::transaction(function () use ($sale) {
+            $sale->load('items');
+
+            foreach ($sale->items as $item) {
+                Product::whereKey($item->product_id)->lockForUpdate()->firstOrFail()
+                    ->increment('stock', (float) $item->weight_kg);
+            }
+
+            $sale->items()->delete();
+            $sale->delete();
+        });
+    }
 }

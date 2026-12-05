@@ -53,6 +53,21 @@ class ManualSaleTest extends TestCase
         }
     }
 
+    public function test_hapus_penjualan_manual_mengembalikan_stok(): void
+    {
+        $product = $this->product(10);
+        $sale = app(ManualSaleService::class)->record([
+            'sold_at' => now(),
+            'items' => [['product_id' => $product->id, 'weight_kg' => 4, 'price_per_kg' => 10000]],
+        ]);
+
+        app(ManualSaleService::class)->delete($sale);
+
+        $this->assertEquals(10, (float) Product::find($product->id)->stock);
+        $this->assertEquals(0, ManualSale::count());
+        $this->assertEquals(0, \App\Models\ManualSaleItem::count());
+    }
+
     public function test_satu_produk_di_dua_baris_memotong_stok_dua_kali(): void
     {
         $product = $this->product(10);

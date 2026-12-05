@@ -6,6 +6,7 @@ use App\Filament\Resources\ManualSaleResource\Pages;
 use App\Models\AdminUser;
 use App\Models\ManualSale;
 use App\Models\Product;
+use App\Support\ManualSaleService;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Section;
@@ -14,6 +15,7 @@ use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Form;
 use Filament\Resources\Resource;
+use Filament\Tables;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 
@@ -69,7 +71,15 @@ class ManualSaleResource extends Resource
                 TextColumn::make('items_count')->label('Jumlah Item')->counts('items'),
                 TextColumn::make('total_amount')->label('Total')->money('IDR'),
             ])
-            ->actions([])
+            ->actions([
+                Tables\Actions\DeleteAction::make()
+                    ->label('Hapus')
+                    ->modalHeading('Hapus penjualan ini?')
+                    ->modalDescription('Stok ikan akan dikembalikan ke gudang.')
+                    ->visible(fn () => auth('admin')->user()?->isSuperAdmin() ?? false)
+                    ->action(fn (ManualSale $record) => app(ManualSaleService::class)->delete($record))
+                    ->successNotificationTitle('Penjualan dihapus dan stok sudah dikembalikan.'),
+            ])
             ->bulkActions([]);
     }
 

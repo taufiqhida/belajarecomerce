@@ -6,6 +6,7 @@ use App\Filament\Resources\PurchaseResource\Pages;
 use App\Models\AdminUser;
 use App\Models\Product;
 use App\Models\Purchase;
+use App\Support\PurchaseService;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
@@ -68,7 +69,15 @@ class PurchaseResource extends Resource
                 TextColumn::make('items_count')->label('Jumlah Item')->counts('items'),
                 TextColumn::make('total_cost')->label('Total Modal')->money('IDR'),
             ])
-            ->actions([])
+            ->actions([
+                Tables\Actions\DeleteAction::make()
+                    ->label('Hapus')
+                    ->modalHeading('Hapus pembelian ini?')
+                    ->modalDescription('Stok ikan akan dikurangi kembali. Penghapusan ditolak kalau stok sekarang tidak cukup.')
+                    ->visible(fn () => auth('admin')->user()?->isSuperAdmin() ?? false)
+                    ->action(fn (Purchase $record) => app(PurchaseService::class)->delete($record))
+                    ->successNotificationTitle('Pembelian dihapus dan stok sudah dikembalikan.'),
+            ])
             ->bulkActions([]);
     }
 

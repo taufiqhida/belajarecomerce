@@ -60,4 +60,32 @@ class PurchaseService
             return $purchase->load('items');
         });
     }
+
+    /**
+     * Menghapus pembelian dan mengembalikan stok seperti sebelum dicatat.
+     * Ditolak kalau stok sekarang tidak cukup (misalnya sebagian sudah terjual).
+     */
+    public function delete(Purchase $purchase): void
+    {
+        DB::transaction(function () use ($purchase) {
+            $purchase->load('items');
+
+            $products = [];
+            foreach ($purchase->items->groupBy('product_id') as $productId => $lines) {
+                $product = Product::whereKey($productId)->lockForUpdate()->firstOrFail();
+                $back = (float) $lines->sum('weight_kg');
+                if ((float) $product->stock < $back) {
+                    throw new \DomainException("Tidak bisa dihapus: stok {$product->name} sekarang " . rtrim(rtrim(number_format((float) $product->stock, 2, ',', '.'), '0'), ',') . ' kg, kurang dari ' . rtrim(rtrim(number_format($back, 2, ',', '.'), '0'), ',') . ' kg yang harus dikembalikan.');
+                }
+                $products[$productId] = $product;
+            }
+
+            foreach ($purchase->items as $item) {
+                $products[$item->product_id]->decrement('stock', (float) $item->weight_kg);
+            }
+
+            $purchase->items()->delete();
+            $purchase->delete();
+        });
+    }
 }
