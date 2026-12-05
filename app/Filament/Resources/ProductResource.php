@@ -117,6 +117,12 @@ class ProductResource extends Resource
                     ->suffix('kg')
                     ->default(0),
 
+                TextInput::make('warehouse_capacity_kg')
+                    ->label('Kapasitas Gudang')
+                    ->numeric()
+                    ->suffix('kg')
+                    ->helperText('Isi maksimal gudang untuk produk ini. Dipakai untuk menghitung persen isi gudang.'),
+
                 Toggle::make('is_preorder')
                     ->label('Produk PO (bayar belakangan)')
                     ->helperText('Pesanan PO punya batas bayar 7 hari dan tidak dibatalkan otomatis.'),
@@ -225,6 +231,17 @@ class ProductResource extends Resource
                     ->money('IDR')
                     ->sortable(),
                 TextColumn::make('stock')->label('Stok (kg)')->sortable(),
+                TextColumn::make('stock_percent')
+                    ->label('Isi Gudang')
+                    ->suffix('%')
+                    ->placeholder('-')
+                    ->badge()
+                    ->color(fn ($state) => match (true) {
+                        $state === null => 'gray',
+                        (float) $state <= 20 => 'danger',
+                        (float) $state <= 50 => 'warning',
+                        default => 'success',
+                    }),
                 ToggleColumn::make('is_active')->label('Aktif'),
                 TextColumn::make('created_at')->label('Dibuat')->since()->sortable(),
             ])
